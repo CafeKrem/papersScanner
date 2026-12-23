@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;--page:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;
+--ring:rgba(11,11,11,.10);--s1:#257de0;--s2:#f47230;--mute:#a9a9a9;--region:#f3f3f3;--wash:#f1f6fd;
+--q0:#f6f6f6;--q1:#cce3fd;--q2:#9dc8f7;--q3:#6aabf1;--q4:#338ced;--q5:#2370cd;--q6:#1757ac}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;
+--grid:#303030;--axis:#474747;--ring:rgba(255,255,255,.10);--s1:#338ced;--s2:#e76624;--mute:#6b6b6b;--region:#222;--wash:#1b2735;
+--q0:#202020;--q1:#0e3d7e;--q2:#1757ac;--q3:#2370cd;--q4:#338ced;--q5:#6aabf1;--q6:#9dc8f7}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1320px;margin:0 auto;padding:28px 24px 64px}
+h1{font-size:26px;line-height:1.2;margin:0 0 6px;font-weight:650;text-wrap:balance}
+h2{font-size:15px;margin:0;font-weight:650}
+.lede{color:var(--ink2);max-width:80ch;margin:0}
+.sub{color:var(--ink2);font-size:12.5px;margin:2px 0 12px}
+.card{background:var(--surface);border:1px solid var(--ring);border-radius:10px;padding:16px 18px;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0 14px}
+.tile b{display:block;font-size:28px;line-height:1.15;font-weight:650}
+.tile span{color:var(--ink2);font-size:12.5px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;z-index:5;background:var(--page);padding:10px 0}
+select,input[type=search],button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--axis);border-radius:7px;padding:6px 10px;max-width:100%}
+input[type=search]{flex:1 1 200px;max-width:320px}
+button{cursor:pointer}button:hover{background:var(--wash)}
+button[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+[hidden]{display:none!important}
+.grid{display:grid;gap:14px;margin-top:14px}
+.g-map{grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr)}
+.g-words{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+@media(max-width:940px){.g-map,.g-words{grid-template-columns:minmax(0,1fr)}}
+.head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--ink2);font-size:12.5px;align-items:center;margin-top:8px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#map{display:block;width:100%;height:560px;cursor:grab;touch-action:pan-y}
+#map.drag{cursor:grabbing}
+#side{max-height:640px;overflow:auto}
+#side h3{font-size:16px;line-height:1.35;margin:4px 0 6px}
+#side p{margin:8px 0}.meta{color:var(--ink2);font-size:12.5px}
+a{color:var(--s1)}
+ol.read{margin:0;padding:0;list-style:none}
+ol.read li{padding:8px 0;border-top:1px solid var(--grid)}ol.read li:first-child{border-top:0}
+.link{all:unset;cursor:pointer;font-weight:550}.link:hover{text-decoration:underline}.link:focus-visible{outline:2px solid var(--s1)}
+svg text{font-family:inherit}
+#cloud text{cursor:pointer;fill:var(--ink)}#cloud text:hover,#cloud text:focus{fill:var(--s1);outline:none}
+.row{cursor:pointer}.row:hover .bar,.row:focus .bar{opacity:.8}.row:focus{outline:none}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+.heat td.cell{padding:1px;min-width:64px}.heat td.cell div{height:20px;border-radius:3px}
+.heat th{font-weight:400;font-size:12.5px;text-align:left;padding:0 10px 0 0;white-space:nowrap}
+.heat thead th{vertical-align:bottom;white-space:normal;color:var(--ink2);padding:0 4px 6px;line-height:1.25;min-width:90px}
+.heat .off{opacity:.25}
+.list th{position:sticky;top:0;background:var(--surface);text-align:left;font-size:12.5px;color:var(--ink2);font-weight:550;border-bottom:1px solid var(--axis);padding:6px 8px;white-space:nowrap}
+.list th button{all:unset;cursor:pointer}.list th button:focus-visible{outline:2px solid var(--s1)}
+.list td{border-bottom:1px solid var(--grid);padding:7px 8px;vertical-align:top}
+.list .n{text-align:right;font-variant-numeric:tabular-nums}
+.tablebox{max-height:620px;overflow:auto}
+#tip{position:fixed;pointer-events:none;z-index:20;background:var(--surface);border:1px solid var(--axis);border-radius:8px;padding:8px 10px;max-width:320px;font-size:12.5px;box-shadow:0 4px 16px rgba(0,0,0,.14);display:none}
+#tip b{display:block}#tip span{color:var(--ink2)}
+.empty{color:var(--ink2);padding:24px 0}
+.g-method{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}@media(max-width:940px){.g-method{grid-template-columns:minmax(0,1fr)}}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.steps>li{counter-increment:s;position:relative;padding:0 0 14px 36px}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:23px;height:23px;border-radius:50%;background:var(--region);border:1px solid var(--ring);text-align:center;font-size:12.5px;line-height:21px;font-weight:600}
+ol.steps b{display:block}ol.steps p{margin:2px 0 0}
+details{border-top:1px solid var(--grid);padding:9px 0}summary{cursor:pointer;font-weight:550}
+.mini{font-size:12.5px;margin-top:8px}.mini th{text-align:left;font-weight:550;color:var(--ink2);border-bottom:1px solid var(--axis);padding:4px 8px 4px 0;vertical-align:bottom}
+.mini td{border-bottom:1px solid var(--grid);padding:5px 8px 5px 0;vertical-align:top;overflow-wrap:anywhere}.mini .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini tr.on td{font-weight:650}.weights{display:grid;grid-template-columns:max-content 1fr max-content;gap:5px 10px;align-items:center;margin-top:6px;font-size:12.5px}.weights i{height:12px;border-radius:0 4px 4px 0;background:var(--s1)}
+.g-two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}@media(max-width:940px){.g-two{grid-template-columns:minmax(0,1fr)}}
+.cmap{display:block;width:100%;height:430px}.cmap .reg{cursor:pointer}.cmap .reg:hover circle,.cmap .reg:focus circle{stroke:var(--s1);stroke-width:2}.cmap .reg:focus{outline:none}.cmap .pt{cursor:pointer}
+.flow th{font-weight:400;font-size:12.5px;text-align:left;padding:0 10px 0 0}.flow thead th{vertical-align:bottom;padding:0 4px 6px;line-height:1.25;min-width:88px}
+.flow tbody th{min-width:170px}.flow td{padding:1px}.flow td button{width:100%;height:30px;padding:0;border:0;border-radius:3px;font-variant-numeric:tabular-nums}
+.flow td button.pair{box-shadow:inset 0 0 0 2px var(--ink)}.flow td button[aria-pressed=true]{outline:3px solid var(--s2);outline-offset:-1px}
+.flow th .link[aria-pressed=true]{font-weight:650;text-decoration:underline}
+@media(max-width:560px){main{padding:20px 14px 48px}#map{height:360px}}
+@media print{.filters{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="title"></h1><p class="lede" id="desc"></p><p class="sub"><span id="meta"></span><span id="to-compare" hidden> · <a href="#compare">Compare two clusterings</a></span> · <a href="#methods">How this was made</a></p></header>
+<div class="tiles" id="tiles"></div>
+<div id="explore">
+<div class="filters" role="group" aria-label="Filters">
+  <select id="f-cluster" aria-label="Cluster"></select>
+  <select id="f-tier" aria-label="Release evidence"></select>
+  <select id="f-year" aria-label="Year"></select>
+  <select id="f-kind" aria-label="Kind of publication"></select>
+  <select id="f-rank" aria-label="Rank of the journal or conference"></select>
+  <input type="search" id="f-text" placeholder="Title, abstract, author, journal" aria-label="Search papers">
+  <button id="f-term" hidden></button>
+  <button id="f-venue" hidden></button>
+  <button id="f-reset">Reset</button>
+</div>
+<div class="grid g-map">
+  <section class="card">
+    <div class="head"><div><h2>Citation map</h2><p class="sub">Each dot is a paper, grouped by cluster. Bigger dots are cited more often within this collection.</p></div>
+      <div><button id="z-in" aria-label="Zoom in">+</button> <button id="z-out" aria-label="Zoom out">−</button> <button id="z-fit">Fit</button> <button id="bg" aria-pressed="false">Foundations</button></div></div>
+    <canvas id="map" role="img" aria-label="Citation map; the same papers are listed in the table below"></canvas>
+    <div class="legend" id="legend"></div>
+  </section>
+  <aside class="card" id="side" aria-live="polite"></aside>
+</div>
+<div class="grid g-words">
+  <section class="card">
+    <div class="head"><div><h2>Bag of words</h2><p class="sub" id="cloud-sub"></p></div>
+      <div role="group" aria-label="Word ranking"><button id="m-freq" aria-pressed="true">Most frequent</button> <button id="m-dist" aria-pressed="false">Most distinctive</button></div></div>
+    <svg id="cloud" width="100%" height="380" role="group" aria-label="Word cloud"></svg>
+  </section>
+  <section class="card"><h2 id="bars-title"></h2><p class="sub" id="bars-sub"></p><svg id="bars" width="100%" role="group" aria-label="Term ranking"></svg></section>
+</div>
+<div class="grid"><section class="card"><h2>Terms by cluster</h2><p class="sub">Share of each cluster's papers that use the term. Select a column heading to focus on that cluster.</p>
+  <div class="scroll"><table class="heat" id="heat"></table></div><div class="legend" id="heat-legend"></div></section></div>
+<div class="grid g-words">
+  <section class="card">
+    <div class="head"><div><h2 id="ven-title"></h2><p class="sub" id="ven-sub"></p></div>
+      <div role="group" aria-label="What to count" id="ven-tabs" style="display:flex;gap:6px;margin-bottom:14px"></div></div>
+    <svg id="ven" width="100%" role="group" aria-label="Papers by place of publication"></svg>
+  </section>
+  <section class="card"><h2>Kinds of publication</h2><p class="sub">Number of papers. Select a row to filter by it.</p><svg id="kinds" width="100%" role="group" aria-label="Papers by kind of publication"></svg>
+    <h2 style="margin-top:22px">Rank of the journal or conference</h2><p class="sub" id="rank-sub"></p><svg id="ranks" width="100%" role="group" aria-label="Papers by rank of the journal or conference"></svg></section>
+</div>
+<div class="grid"><section class="card"><h2>Papers by quarter of publication</h2><p class="sub" id="time-sub"></p><svg id="time" width="100%" height="190" role="img" aria-label="Papers per quarter"></svg></section></div>
+<div class="grid"><section class="card"><div class="head"><div><h2>Papers</h2><p class="sub" id="list-sub"></p></div></div><div class="tablebox"><table class="list" id="list"></table></div></section></div>
+</div>
+<div id="compare" hidden>
+<h2 style="font-size:20px;margin:34px 0 2px">Two ways to cluster the same papers</h2>
+<p class="sub" id="cmp-intro" style="max-width:95ch"></p>
+<div class="tiles" id="cmp-tiles"></div>
+<div class="grid g-two">
+  <section class="card"><h2>Clustering 1: words and citations</h2><p class="sub">The clusters used in the rest of this page.</p><svg class="cmap" id="cmp-a" role="group" aria-label="Map of clustering 1"></svg></section>
+  <section class="card"><h2 id="cmp-b-title"></h2><p class="sub">The language model compares the meaning of the texts. Citations count the same.</p><svg class="cmap" id="cmp-b" role="group" aria-label="Map of clustering 2"></svg></section>
+</div>
+<div class="legend" id="cmp-legend"></div>
+<div class="grid"><section class="card"><h2>Where the papers of each cluster went</h2><p class="sub">Rows are clustering 1, columns clustering 2, and each number counts papers. Outlined cells are the matching clusters. Select a number or a name to see its papers on both maps.</p>
+  <div class="scroll"><table class="flow" id="cmp-flow"></table></div></section></div>
+<div class="grid"><section class="card"><div class="head"><div><h2 id="cmp-list-title"></h2><p class="sub" id="cmp-list-sub"></p></div><button id="cmp-reset">Show all changes</button></div><div class="tablebox" style="max-height:420px"><table class="list" id="cmp-list"></table></div></section></div>
+<div class="grid"><section class="card"><h2>Which one is better?</h2><p class="sub">No single number decides. Each row says what it measures and which side it favours.</p><div id="cmp-quality"></div></section></div>
+</div>
+<h2 id="methods" style="font-size:20px;margin:34px 0 2px">How this was made</h2>
+<p class="sub">This part describes the whole collection. The filters above do not change it.</p>
+<div class="grid g-method">
+  <section class="card"><h2 style="margin-bottom:14px">How the papers were collected</h2><div id="m-collect"></div></section>
+  <section class="card"><h2 style="margin-bottom:14px">How the clusters were made</h2><div id="m-cluster"></div></section>
+</div>
+</main>
+<div id="tip" role="status"></div>
+<script>
+"use strict";
+const D = /*DATA*/null;
+const $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
+const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const k in props) k in e ? e[k] = props[k] : e.setAttribute(k, props[k]); e.append(...kids.filter(k => k != null)); return e; };
+const sv = (tag, attrs = {}, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const P = D.papers, CORE = P.map((p, i) => i).filter(i => P[i].core), pretty = t => t.replaceAll("_", " ");
+const NAMED = new Set(["explicit", "fulltext", "feature"]), R = D.minRelease;
+const TIER = {explicit: `Names Release ${R}+`, fulltext: `Names Release ${R}+ in full text`, feature: `Release ${R} feature`, era: "No release named", older: "Earlier releases only", background: "Foundation"};
+const clusterName = c => D.clusters.find(x => x.id === c)?.label ?? "none";
+const out = P.map(() => []), inn = P.map(() => []);
+for (const [s, d] of D.edges) { out[s].push(d); inn[d].push(s); }
+P.forEach(p => p.hay = (p.t + " " + (p.abs || "") + " " + p.a.join(" ") + " " + (p.v || "")).toLowerCase());
+const TOP = new Set(["A*", "A", "Q1"]), RANKS = {"A*": "A* conference", A: "A conference", B: "B conference", C: "C conference", Q1: "Q1 journal", Q2: "Q2 journal", Q3: "Q3 journal", Q4: "Q4 journal", nc: D.rankLists.conference ? "Conference without a rank" : "Conference, ranks not loaded", nj: D.rankLists.journal ? "Journal without a rank" : "Journal, ranks not loaded"};
+const rankOf = p => p.rk ?? (p.k === "conference" ? "nc" : p.k === "journal" ? "nj" : null);
+const S = {rank: null, kind: null, venue: null, by: "journal", cluster: null, tier: null, year: null, text: "", term: null, sel: null, mode: "freq", bg: false, sort: "s", dir: -1};
+
+function match(i, skip) {
+  const p = P[i];
+  return (skip === "cluster" || S.cluster == null || p.c === S.cluster) && (!S.tier || (S.tier === "named" ? NAMED.has(p.tier) : p.tier === S.tier))
+    && (skip === "rank" || !S.rank || (S.rank === "top" ? TOP.has(p.rk) : rankOf(p) === S.rank))
+    && (skip === "kind" || !S.kind || p.k === S.kind) && (skip === "venue" || !S.venue || p[S.venue.field] === S.venue.name)
+    && (!S.year || p.y === S.year) && (!S.text || S.text.split(/\s+/).every(w => p.hay.includes(w)))
+    && (S.term == null || D.words[i].some(w => w[0] === S.term));
+}
+const filtered = skip => CORE.filter(i => match(i, skip));
+
+/* tooltip */
+const tip = $("tip");
+function showTip(x, y, strong, ...lines) {
+  tip.replaceChildren(el("b", {textContent: strong}), ...lines.filter(Boolean).map(l => el("span", {textContent: l, style: "display:block"})));
+  tip.style.display = "block";
+  const r = tip.getBoundingClientRect();
+  tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - r.width - 8)) + "px";
+  tip.style.top = (y + r.height + 22 > innerHeight ? y - r.height - 12 : y + 14) + "px";
+}
+const hideTip = () => tip.style.display = "none";
+function hover(node, strong, ...lines) {
+  node.addEventListener("pointermove", e => showTip(e.clientX, e.clientY, strong, ...lines));
+  node.addEventListener("pointerleave", hideTip);
+  node.addEventListener("focus", () => { const r = node.getBoundingClientRect(); showTip(r.left + r.width / 2, r.bottom, strong, ...lines); });
+  node.addEventListener("blur", hideTip);
+}
+function activate(node, fn) { node.addEventListener("click", fn); node.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } }); }
+
+/* map */
+const cv = $("map"), cx = cv.getContext("2d"), view = {k: 1, x: 0, y: 0};
+const regions = D.clusters.map(c => {
+  const m = CORE.filter(i => P[i].c === c.id), mx = m.reduce((a, i) => a + P[i].x, 0) / m.length, my = m.reduce((a, i) => a + P[i].y2, 0) / m.length;
+  const dist = m.map(i => Math.hypot(P[i].x - mx, P[i].y2 - my)).sort((a, b) => a - b);
+  return {id: c.id, label: c.label, x: mx, y: my, r: dist[Math.floor(dist.length * .95)] || .05};
+});
+const box = regions.reduce((b, r) => [Math.min(b[0], r.x - r.r), Math.min(b[1], r.y - r.r), Math.max(b[2], r.x + r.r), Math.max(b[3], r.y + r.r)], [9e9, 9e9, -9e9, -9e9]);
+const maxLc = Math.max(1, ...P.map(p => p.lc || 0));
+const radius = p => 4 + 9 * Math.sqrt((p.lc || 0) / maxLc);
+let W = 0, H = 0, base = 1, hoverNode = null;
+const px = p => W / 2 + view.x + (p.x - (box[0] + box[2]) / 2) * base * view.k, py = p => H / 2 + 18 + view.y + ((p.y2 ?? p.y) - (box[1] + box[3]) / 2) * base * view.k;
+function wrap(label) { const parts = label.split(" / "); return parts.length > 2 ? [parts.slice(0, 2).join(" / "), parts[2]] : label.length > 30 ? label.match(/.{1,28}(\s|$)/g).map(s => s.trim()) : [label]; }
+function drawMap() {
+  const dpr = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  base = Math.min((W - 70) / (box[2] - box[0]), (H - 110) / (box[3] - box[1]));
+  const c = {surface: css("--surface"), region: css("--region"), ink: css("--ink"), axis: css("--axis"), s1: css("--s1"), s2: css("--s2"), mute: css("--mute")};
+  const on = new Set(filtered()), focus = hoverNode ?? S.sel, near = focus == null ? null : new Set([focus, ...out[focus], ...inn[focus]]);
+  for (const r of regions) { cx.globalAlpha = S.cluster == null || S.cluster === r.id ? 1 : .4; cx.fillStyle = c.region; cx.beginPath(); cx.arc(px(r), py(r), r.r * base * view.k + 12, 0, 7); cx.fill(); }
+  const shown = i => P[i].core || S.bg || (near && near.has(i));
+  cx.strokeStyle = c.axis; cx.lineWidth = 1; cx.globalAlpha = .28; cx.beginPath();
+  for (const [s, d] of D.edges) if (P[s].core && P[d].core && on.has(s) && on.has(d)) { cx.moveTo(px(P[s]), py(P[s])); cx.lineTo(px(P[d]), py(P[d])); }
+  cx.stroke();
+  if (focus != null) { cx.globalAlpha = .9; cx.strokeStyle = c.ink; cx.lineWidth = 1.2; cx.beginPath(); for (const j of [...out[focus], ...inn[focus]]) { cx.moveTo(px(P[focus]), py(P[focus])); cx.lineTo(px(P[j]), py(P[j])); } cx.stroke(); }
+  for (let i = P.length - 1; i >= 0; i--) {
+    const p = P[i]; if (!shown(i)) continue;
+    cx.globalAlpha = (p.core ? on.has(i) : true) && (!near || near.has(i)) ? 1 : near && on.has(i) ? .35 : .12;
+    const r = radius(p); cx.beginPath(); cx.arc(px(p), py(p), r + 2, 0, 7); cx.fillStyle = c.surface; cx.fill();
+    cx.beginPath(); cx.arc(px(p), py(p), r, 0, 7); cx.fillStyle = !p.core ? c.mute : R && NAMED.has(p.tier) ? c.s2 : c.s1; cx.fill();
+    if (i === S.sel) { cx.globalAlpha = 1; cx.strokeStyle = c.ink; cx.lineWidth = 2; cx.beginPath(); cx.arc(px(p), py(p), r + 3, 0, 7); cx.stroke(); }
+  }
+  cx.font = W < 560 ? "600 11px system-ui, sans-serif" : "600 12.5px system-ui, sans-serif"; cx.textAlign = "center"; cx.lineJoin = "round"; cx.lineWidth = 4; cx.strokeStyle = c.surface; cx.fillStyle = c.ink;
+  const placed = [];
+  for (const r of regions) {
+    cx.globalAlpha = S.cluster == null || S.cluster === r.id ? 1 : .35;
+    const lines = wrap(r.label), w = Math.max(...lines.map(l => cx.measureText(l).width)), h = lines.length * 15;
+    const x = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, px(r))), rr = r.r * base * view.k + 12;
+    let y = py(r) - rr - h + 8;
+    const hit = t => placed.some(q => Math.abs(q.x - x) < (q.w + w) / 2 + 4 && Math.abs(q.y + q.h / 2 - t - h / 2) < (q.h + h) / 2);
+    if (y < 12 || hit(y)) y = py(r) + rr + 8;
+    for (let n = 0; n < 6 && hit(y); n++) y += 10;
+    if (W < 560 && S.cluster !== r.id && hit(Math.max(12, Math.min(H - h, y)))) continue;
+    y = Math.max(12, Math.min(H - h, y)); placed.push({x, y, w, h});
+    lines.forEach((l, n) => { cx.strokeText(l, x, y + n * 15 + 4); cx.fillText(l, x, y + n * 15 + 4); });
+  }
+  cx.globalAlpha = 1;
+}
+function nearest(e) {
+  const b = cv.getBoundingClientRect(), mx = e.clientX - b.left, my = e.clientY - b.top; let best = null, bd = 18;
+  P.forEach((p, i) => { if (!(p.core ? match(i) : S.bg)) return; const d = Math.hypot(px(p) - mx, py(p) - my) - radius(p); if (d < bd) { bd = d; best = i; } });
+  return best;
+}
+let drag = null;
+cv.addEventListener("pointerdown", e => { drag = {x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove", e => {
+  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (drag.moved || Math.hypot(dx, dy) > 4) { drag.moved = true; cv.classList.add("drag"); view.x = drag.vx + dx; view.y = drag.vy + dy; hideTip(); drawMap(); } return; }
+  const i = nearest(e); if (i !== hoverNode) { hoverNode = i; drawMap(); }
+  if (i == null) return hideTip();
+  const p = P[i]; showTip(e.clientX, e.clientY, p.t, [byline(p), p.y].filter(Boolean).join(", "), p.core ? TIER[p.tier] : "Foundation, outside the search window", `Cited ${p.lc || 0} times in this collection, ${p.cb} overall`);
+});
+cv.addEventListener("pointerup", e => { const d = drag; drag = null; cv.classList.remove("drag"); if (d && !d.moved) select(nearest(e)); });
+cv.addEventListener("pointerleave", () => { hideTip(); if (hoverNode != null) { hoverNode = null; drawMap(); } });
+const zoom = f => { const k = Math.max(.6, Math.min(8, view.k * f)); view.x *= k / view.k; view.y *= k / view.k; view.k = k; drawMap(); };
+$("z-in").onclick = () => zoom(1.4); $("z-out").onclick = () => zoom(1 / 1.4); $("z-fit").onclick = () => { view.k = 1; view.x = view.y = 0; drawMap(); };
+$("bg").onclick = e => { S.bg = !S.bg; e.target.setAttribute("aria-pressed", S.bg); drawMap(); };
+
+/* side panel */
+const byline = p => p.a.slice(0, 3).join(", ") + (p.na > 3 ? " et al." : "");
+const paperButton = i => el("button", {className: "link", textContent: P[i].t, onclick: () => select(i)});
+function select(i) { S.sel = i; drawMap(); drawSide(); }
+function drawSide() {
+  const box = $("side"); box.scrollTop = 0;
+  if (S.sel == null) {
+    const list = filtered().slice(0, 12);
+    box.replaceChildren(el("h2", {textContent: "Read first"}), el("p", {className: "sub", textContent: "Ranked by relevance, citations within the collection, citations per year, and release evidence. Select a paper for its abstract."}),
+      list.length ? el("ol", {className: "read"}, ...list.map(i => el("li", {}, paperButton(i), el("div", {className: "meta", textContent: [byline(P[i]), P[i].y, P[i].rk && RANKS[P[i].rk], TIER[P[i].tier]].filter(Boolean).join(" · ")})))) : el("p", {className: "empty", textContent: "No papers match these filters."}));
+    return;
+  }
+  const p = P[S.sel], links = (title, ids) => ids.length ? [el("h2", {textContent: `${title} (${ids.length})`, style: "margin-top:16px"}), el("ol", {className: "read"}, ...ids.sort((a, b) => P[b].lc - P[a].lc).slice(0, 12).map(i => el("li", {}, paperButton(i), el("div", {className: "meta", textContent: [byline(P[i]), P[i].y].filter(Boolean).join(", ")}))))] : [];
+  const a = (href, text) => href ? el("a", {href, target: "_blank", rel: "noopener noreferrer", textContent: text, style: "margin-right:14px"}) : null;
+  box.replaceChildren(el("button", {textContent: "Back to reading list", onclick: () => select(null)}), el("h3", {textContent: p.t, style: "margin-top:12px"}),
+    el("p", {className: "meta", textContent: [p.a.join(", ") + (p.na > p.a.length ? " et al." : ""), p.v, p.d || p.y].filter(Boolean).join(" · ")}),
+    el("p", {className: "meta", textContent: [p.pt, rankText(p), p.rf && `Fields: ${p.rf}`].filter(Boolean).join(" · ")}),
+    el("p", {}, a(p.u, "Publisher page"), a(p.pdf, "Open-access copy")),
+    el("p", {className: "meta", textContent: [p.core ? `Cluster: ${clusterName(p.c)}` : null, p.core && D.other ? `${D.other.model} cluster: ${D.other.clusters[D.other.c[S.sel]].label}` : null, TIER[p.tier] + (p.rel.length ? ` (mentions Rel-${p.rel.join(", ")})` : ""), p.feat.length ? `Feature: ${p.feat.join(", ")}` : null, `Cited by ${p.cb}`].filter(Boolean).join(" · ")}),
+    ...(p.note ? [el("p", {textContent: `Note: ${p.note}`})] : []), el("p", {textContent: p.abs || "No abstract available."}), ...links("Cites, in this collection", [...out[S.sel]]), ...links("Cited by, in this collection", [...inn[S.sel]]));
+}
+
+/* words */
+function rankTerms(ids, n) {
+  const tf = new Float64Array(D.terms.length), df = new Float64Array(D.terms.length), all = new Float64Array(D.terms.length);
+  for (const i of ids) for (const [t, c] of D.words[i]) { tf[t] += c; df[t]++; }
+  for (const i of CORE) for (const [t] of D.words[i]) all[t]++;
+  const dist = S.mode === "dist" && ids.length < CORE.length, rest = CORE.length - ids.length;
+  const value = t => dist ? (df[t] < Math.min(3, ids.length) ? 0 : (df[t] / ids.length - (all[t] - df[t]) / rest) * Math.log2((df[t] / ids.length + .01) / ((all[t] - df[t]) / rest + .01))) : tf[t];
+  let r = [...D.terms.keys()].filter(t => df[t] > 0).map(t => ({t, v: value(t), tf: tf[t], df: df[t], share: df[t] / ids.length, other: rest ? (all[t] - df[t]) / rest : 0}))
+    .filter(o => o.v > 0 && (!dist || o.share > o.other)).sort((a, b) => b.v - a.v).slice(0, n * 2);
+  const big = r.filter(o => D.terms[o.t].includes(" "));
+  return {dist, list: r.filter(o => D.terms[o.t].includes(" ") || !big.some(b => D.terms[b.t].split(" ").includes(D.terms[o.t]) && b.tf >= .7 * o.tf)).slice(0, n)};
+}
+const pct = v => Math.round(v * 100) + "%";
+function setTerm(t) { S.term = S.term === t ? null : t; S.sel = null; render(); }
+function drawWords() {
+  const ids = S.term == null ? filtered() : CORE.filter(i => match(i)), {dist, list} = rankTerms(ids, 70), noun = ids.length === 1 ? "paper" : "papers";
+  $("m-freq").setAttribute("aria-pressed", !dist); $("m-dist").setAttribute("aria-pressed", dist); $("m-dist").disabled = ids.length >= CORE.length || !ids.length;
+  $("m-dist").title = $("m-dist").disabled ? "Filter to a cluster, tier or year first" : "";
+  $("cloud-sub").textContent = dist ? `Terms that set these ${ids.length} ${noun} apart from the rest. Select a word to filter by it.` : `Words and two-word terms in ${ids.length} titles and abstracts, sized by count. Select a word to filter by it.`;
+  const svg = $("cloud"); svg.replaceChildren(); const w = svg.clientWidth || 600, h = 380; svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  if (!list.length) svg.append(sv("text", {x: 8, y: 30, fill: "var(--ink2)"}, "No words to show for these filters."));
+  const m = document.createElement("canvas").getContext("2d"), top = list[0]?.v || 1, used = [];
+  for (const o of list) {
+    const size = 11 + 33 * Math.sqrt(o.v / top), text = pretty(D.terms[o.t]); m.font = `600 ${size}px system-ui, sans-serif`;
+    const tw = m.measureText(text).width + 8, th = size * 1.12;
+    for (let a = 0; a < 260; a += .14) {
+      const x = w / 2 + a * 2.6 * Math.cos(a) * .9, y = h / 2 + a * 1.15 * Math.sin(a);
+      if (x - tw / 2 < 2 || x + tw / 2 > w - 2 || y - th / 2 < 2 || y + th / 2 > h - 2) continue;
+      if (used.some(u => Math.abs(u.x - x) < (u.w + tw) / 2 && Math.abs(u.y - y) < (u.h + th) / 2)) continue;
+      used.push({x, y, w: tw, h: th});
+      const t = sv("text", {x, y: y + size * .34, "font-size": size.toFixed(1), "font-weight": 600, "text-anchor": "middle", tabindex: 0, role: "button"}, text);
+      hover(t, text, `${o.tf} uses in ${o.df} of ${ids.length} ${noun}`); activate(t, () => setTerm(o.t)); svg.append(t); break;
+    }
+  }
+  const bars = list.slice(0, 18), bs = $("bars"), bw = bs.clientWidth || 420, rowH = 22, left = Math.min(220, bw * .48), max = dist ? 1 : bars[0]?.tf || 1;
+  $("bars-title").textContent = dist ? "Most distinctive terms" : "Most frequent terms"; $("bars-sub").textContent = dist ? "Share of the selected papers that use the term, most distinctive first" : "Number of uses";
+  bs.replaceChildren(); bs.setAttribute("height", bars.length * rowH + 4); bs.setAttribute("viewBox", `0 0 ${bw} ${bars.length * rowH + 4}`);
+  bars.forEach((o, n) => {
+    const y = n * rowH, v = dist ? o.share : o.tf, len = Math.max(3, (bw - left - 52) * v / max), g = sv("g", {class: "row", tabindex: 0, role: "button"}), name = pretty(D.terms[o.t]);
+    const label = sv("text", {x: left - 10, y: y + 15, "text-anchor": "end", "font-size": 12.5, fill: "var(--ink)"}, name.length > 32 ? name.slice(0, 31) + "…" : name);
+    g.append(sv("rect", {x: 0, y, width: bw, height: rowH, fill: "transparent"}), label, sv("path", {class: "bar", fill: "var(--s1)", d: `M${left} ${y + 4}h${len - 3}q3 0 3 3v8q0 3 -3 3h${-(len - 3)}z`}), sv("text", {x: left + len + 7, y: y + 15, "font-size": 12, fill: "var(--ink2)"}, dist ? pct(v) : v));
+    hover(g, name, `${o.tf} uses in ${o.df} of ${ids.length} ${noun}`, dist ? `${pct(o.share)} here, ${pct(o.other)} in the other papers` : null); activate(g, () => setTerm(o.t)); bs.append(g);
+  });
+}
+$("m-freq").onclick = () => { S.mode = "freq"; drawWords(); }; $("m-dist").onclick = () => { S.mode = "dist"; drawWords(); };
+
+/* where the papers were published */
+function hbars(id, items, onPick) {
+  const svg = $(id), w = svg.clientWidth || 600, rowH = 24, m = document.createElement("canvas").getContext("2d"); m.font = "12.5px system-ui, sans-serif";
+  const left = Math.min(w * .62, Math.max(...items.map(o => m.measureText(o.name).width)) + 14), max = Math.max(1, ...items.map(o => o.n)), h = Math.max(30, items.length * rowH + 4);
+  svg.replaceChildren(); svg.setAttribute("height", h); svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  if (!items.length) svg.append(sv("text", {x: 0, y: 18, "font-size": 12.5, fill: "var(--ink2)"}, "None among the papers selected."));
+  items.forEach((o, i) => {
+    let name = o.name; while (name.length > 4 && m.measureText(name).width > left - 12) name = name.slice(0, -2).trimEnd() + "…";
+    const y = i * rowH, len = Math.max(4, (w - left - (items.some(q => q.tag) ? 72 : 46)) * o.n / max), g = sv("g", {class: "row", tabindex: 0, role: "button", "aria-pressed": !!o.on, "aria-label": `${o.name}, ${o.n} papers`, opacity: o.off ? .35 : 1});
+    g.append(sv("rect", {x: 0, y, width: w, height: rowH, fill: "transparent"}), sv("text", {x: left - 10, y: y + 16, "text-anchor": "end", "font-size": 12.5, "font-weight": o.on ? 650 : 400, fill: "var(--ink)"}, name));
+    if (o.n) g.append(sv("path", {class: "bar", fill: "var(--s1)", d: `M${left} ${y + 5}h${len - 3}q3 0 3 3v8q0 3 -3 3h${-(len - 3)}z`}));
+    g.append(sv("text", {x: left + (o.n ? len : 0) + 7, y: y + 16, "font-size": 12, fill: "var(--ink2)"}, o.tag ? `${o.n}  ·  ${o.tag}` : o.n)); hover(g, o.name, ...o.lines); activate(g, () => onPick(o)); svg.append(g);
+  });
+}
+const facts = ids => [`${ids.length} ${ids.length === 1 ? "paper" : "papers"}`, R ? `${ids.filter(i => NAMED.has(P[i].tier)).length} name Release ${R}+ or study one of its features` : null, `Cited ${ids.reduce((a, i) => a + P[i].cb, 0).toLocaleString("en")} times overall`];
+const VEN = {journal: ["Journals", "Journals and magazines", "v"], conference: ["Conferences", "Conferences and workshops", "v"], publisher: ["Publishers", "Publishers, archives and institutions", "pb"]};
+function drawVenues() {
+  const [, title, field] = VEN[S.by], ids = filtered("venue").filter(i => S.by === "publisher" || P[i].k === S.by), groups = new Map();
+  for (const i of ids) if (P[i][field]) groups.set(P[i][field], [...groups.get(P[i][field]) ?? [], i]);
+  const all = [...groups].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])), top = all.slice(0, 15), named = all.reduce((a, g) => a + g[1].length, 0);
+  if (S.venue?.field === field && groups.has(S.venue.name) && !top.some(g => g[0] === S.venue.name)) top.push([S.venue.name, groups.get(S.venue.name)]);
+  $("ven-title").textContent = title;
+  $("ven-sub").textContent = `${named} papers from ${all.length} ${S.by === "publisher" ? "sources" : S.by + "s"}${all.length > 15 ? ", the 15 most frequent shown" : ""}${ids.length > named ? `; ${ids.length - named} without this information` : ""}. Select a row to filter by it.`;
+  $("ven-tabs").replaceChildren(...Object.entries(VEN).map(([k, v]) => el("button", {textContent: v[0], "aria-pressed": S.by === k, onclick: () => { S.by = k; drawVenues(); }})));
+  hbars("ven", top.map(([name, g]) => ({name, n: g.length, tag: field === "v" ? P[g[0]].rk : null, on: S.venue?.name === name, off: S.venue?.field === field && S.venue.name !== name, lines: [...facts(g), ...(field === "v" ? [rankText(P[g[0]]), P[g[0]].rf && `Fields: ${P[g[0]].rf}`] : [])]})), o => { S.venue = o.on ? null : {field, name: o.name}; S.sel = null; render(); });
+  const pool = filtered("kind");
+  hbars("kinds", Object.entries(D.kinds).map(([k, name]) => { const g = pool.filter(i => P[i].k === k); return {k, name, n: g.length, on: S.kind === k, off: S.kind && S.kind !== k, lines: facts(g)}; }).filter(o => o.n || o.on).sort((a, b) => b.n - a.n), o => setKind(o.on ? null : o.k));
+}
+function drawRanks() {
+  const pool = filtered("rank"), groups = Object.keys(RANKS).map(k => [k, pool.filter(i => rankOf(P[i]) === k)]), n = pool.filter(i => D.rankLists[P[i].k]).length, top = pool.filter(i => TOP.has(P[i].rk)).length;
+  $("rank-sub").textContent = `${D.rankLists.journal || D.rankLists.conference ? `${top} of ${n} ${[D.rankLists.journal && "journal", D.rankLists.conference && "conference"].filter(Boolean).join(" and ")} papers are in ${[D.rankLists.journal && "a Q1 journal", D.rankLists.conference && "an A* or A conference"].filter(Boolean).join(" or ")}. ` : ""}${[D.rankLists.journal ? null : "The journal list (Q1 to Q4) is not loaded yet", D.rankLists.journal && `Journals: ${D.rankLists.journal}`, D.rankLists.conference ? `Conferences: ${D.rankLists.conference}` : "The conference list (A*, A, B, C) is not loaded yet"].filter(Boolean).join(". ")}.`;
+  hbars("ranks", groups.map(([k, g]) => ({k, name: RANKS[k], n: g.length, on: S.rank === k, off: S.rank && S.rank !== k && !(S.rank === "top" && TOP.has(k)), lines: facts(g)})).filter(o => o.n || o.on), o => { S.rank = o.on ? null : o.k; S.sel = null; render(); });
+}
+const rankText = p => { const k = rankOf(p); return k && (p.rk ? `${RANKS[k]} (${D.rankLists[p.k]})` : RANKS[k]); };
+function setKind(k) { S.kind = k; if (k in VEN) S.by = k; S.sel = null; render(); }
+
+/* heatmap */
+const STEPS = [0, .05, .15, .3, .45, .6, .8], step = v => v < .005 ? 0 : STEPS.filter(s => v > s).length - 1 || 1;
+function drawHeat() {
+  const ids = filtered("cluster"), rows = [], seen = new Set(), idx = new Map(D.terms.map((t, i) => [pretty(t), i]));
+  for (const c of D.clusters) { let n = 0; for (const t of c.terms) { const i = idx.get(t); if (n < 3 && i != null && !seen.has(i)) { seen.add(i); rows.push(i); n++; } } }
+  const by = D.clusters.map(c => ids.filter(i => P[i].c === c.id)), has = ids.reduce((m, i) => m.set(i, new Set(D.words[i].map(w => w[0]))), new Map());
+  const off = c => S.cluster != null && S.cluster !== c.id ? " off" : "";
+  $("heat").replaceChildren(el("thead", {}, el("tr", {}, el("th"), ...D.clusters.map((c, k) => el("th", {scope: "col", className: off(c)}, el("button", {className: "link", style: "font-weight:400", textContent: c.label, onclick: () => { S.cluster = S.cluster === c.id ? null : c.id; S.sel = null; render(); }}), el("br"), `${by[k].length} papers`)))),
+    el("tbody", {}, ...rows.map(t => el("tr", {}, el("th", {scope: "row", textContent: pretty(D.terms[t])}), ...D.clusters.map((c, k) => {
+      const n = by[k].filter(i => has.get(i).has(t)).length, v = by[k].length ? n / by[k].length : 0, cell = el("div", {tabIndex: 0, style: `background:var(--q${step(v)})`});
+      cell.setAttribute("role", "img"); cell.setAttribute("aria-label", pct(v)); hover(cell, pct(v), `"${pretty(D.terms[t])}" in ${n} of ${by[k].length} papers`, c.label);
+      return el("td", {className: "cell" + off(c)}, cell);
+    })))));
+}
+$("heat-legend").append("Share of papers:", ...["0%", "to 15%", "to 30%", "to 45%", "to 60%", "to 80%", "over 80%"].map((t, i) => el("span", {}, el("span", {style: `display:inline-block;width:14px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--q${i});box-shadow:0 0 0 1px var(--ring)`}), t)));
+
+/* timeline */
+function drawTime() {
+  const ids = filtered().filter(i => P[i].d), q = d => d.slice(0, 4) + " Q" + Math.ceil(+d.slice(5, 7) / 3), all = CORE.filter(i => P[i].d).map(i => q(P[i].d)).sort(), keys = [];
+  if (all.length) for (let [y, n] = [+all[0].slice(0, 4), +all[0].slice(6)]; ;) { const k = `${y} Q${n}`; keys.push(k); if (k >= all.at(-1)) break; if (++n > 4) { n = 1; y++; } }
+  const count = new Map(keys.map(k => [k, 0])); ids.forEach(i => count.set(q(P[i].d), count.get(q(P[i].d)) + 1));
+  const svg = $("time"), w = svg.clientWidth || 900, h = 190, l = 34, b = 26, t = 12, max = Math.max(1, ...count.values()), nice = [1, 2, 5, 10, 20, 25, 50, 100, 200].find(s => max / s <= 4) || 500, top = Math.ceil(max / nice) * nice;
+  svg.replaceChildren(); svg.setAttribute("viewBox", `0 0 ${w} ${h}`); const Y = v => h - b - (h - b - t) * v / top;
+  for (let v = 0; v <= top; v += nice) svg.append(sv("line", {x1: l, x2: w, y1: Y(v), y2: Y(v), stroke: v ? "var(--grid)" : "var(--axis)"}), sv("text", {x: l - 8, y: Y(v) + 4, "text-anchor": "end", "font-size": 12, fill: "var(--ink2)"}, v));
+  const band = (w - l) / keys.length, bw = Math.min(24, band - 2);
+  keys.forEach((k, i) => {
+    const v = count.get(k), x = l + band * i + (band - bw) / 2, g = sv("g", {class: "row"}), r = Math.min(4, h - b - Y(v));
+    g.append(sv("rect", {x: l + band * i, y: t, width: band, height: h - t, fill: "transparent"})); if (v) g.append(sv("path", {class: "bar", fill: "var(--s1)", d: `M${x} ${h - b}V${Y(v) + r}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}V${h - b}z`}));
+    g.append(sv("text", {x: x + bw / 2, y: h - 8, "text-anchor": "middle", "font-size": 12, fill: "var(--ink2)"}, band > 62 ? k : k.slice(5))); hover(g, `${v} papers`, k); svg.append(g);
+  });
+  $("time-sub").textContent = `${ids.length} papers. Recent quarters are incomplete, and records dated only by year count in Q1.`;
+}
+
+/* table, tiles */
+const COLS = [["t", "Title"], ["y", "Year"], ["v", "Published in"], ["rk", "Rank"], ["c", "Cluster"], ["tier", "Release evidence"], ["lc", "Cited here", 1], ["cb", "Cited overall", 1], ["s", "Reading score", 1]];
+function drawList() {
+  const ids = filtered(), key = i => S.sort === "c" ? clusterName(P[i].c) : S.sort === "v" ? P[i].v ?? "" : S.sort === "rk" ? -(Object.keys(RANKS).indexOf(rankOf(P[i])) + 1 || 99) : S.sort === "tier" ? TIER[P[i].tier] : P[i][S.sort] ?? -1;
+  ids.sort((a, b) => { const x = key(a), y = key(b); return S.dir * (typeof x === "string" ? x.localeCompare(y) : x - y); });
+  $("list-sub").textContent = `${ids.length} of ${CORE.length} papers`;
+  $("list").replaceChildren(el("thead", {}, el("tr", {}, ...COLS.map(([k, name, num]) => { const th = el("th", {scope: "col", className: num ? "n" : ""}, el("button", {textContent: name + (S.sort === k ? (S.dir < 0 ? " ↓" : " ↑") : ""), onclick: () => { S.dir = S.sort === k ? -S.dir : num || k === "y" || k === "rk" ? -1 : 1; S.sort = k; drawList(); }})); th.setAttribute("aria-sort", S.sort === k ? (S.dir < 0 ? "descending" : "ascending") : "none"); return th; }))),
+    el("tbody", {}, ...ids.map(i => { const p = P[i]; return el("tr", {}, el("td", {}, el("button", {className: "link", textContent: p.t, onclick: () => { select(i); $("side").scrollIntoView({block: "center"}); }}), el("div", {className: "meta", textContent: byline(p)})), el("td", {textContent: p.y ?? ""}), el("td", {}, p.v ?? "", el("div", {className: "meta", textContent: p.pt})), el("td", {textContent: p.rk ?? "–", title: rankText(p) ?? "This kind of publication has no rank"}), el("td", {textContent: clusterName(p.c)}), el("td", {textContent: R ? TIER[p.tier] : ""}), el("td", {className: "n", textContent: p.lc ?? 0}), el("td", {className: "n", textContent: p.cb}), el("td", {className: "n", textContent: p.s?.toFixed(0) ?? ""})); })));
+}
+function drawTiles() {
+  const ids = filtered(), set = new Set(ids), bg = new Set(ids.flatMap(i => out[i].filter(j => !P[j].core))), links = D.edges.filter(([s]) => set.has(s)).length;
+  const tile = (v, label) => el("div", {className: "card tile"}, el("b", {textContent: v.toLocaleString("en")}), el("span", {textContent: label}));
+  $("tiles").replaceChildren(...[tile(ids.length, "papers on topic"), R ? tile(ids.filter(i => NAMED.has(P[i].tier)).length, `name Release ${R}+ or study one of its features`) : null, tile(bg.size, "foundations they cite"), tile(links, "citation links"), tile(new Set(ids.map(i => P[i].c)).size, "clusters")].filter(Boolean));
+}
+function render() {
+  $("f-cluster").value = S.cluster ?? ""; $("f-tier").value = S.tier ?? ""; $("f-year").value = S.year ?? ""; $("f-kind").value = S.kind ?? ""; $("f-rank").value = S.rank ?? ""; $("f-venue").hidden = !S.venue; if (S.venue) $("f-venue").textContent = `From ${S.venue.name.length > 40 ? S.venue.name.slice(0, 39) + "…" : S.venue.name} ✕`; $("f-term").hidden = S.term == null;
+  if (S.term != null) $("f-term").textContent = `Uses “${pretty(D.terms[S.term])}” ✕`;
+  drawTiles(); drawMap(); drawSide(); drawWords(); drawHeat(); drawVenues(); drawRanks(); drawTime(); drawList();
+}
+
+/* comparison of the two clusterings */
+const O = D.other, C2 = {a: null, b: null};
+const pairOf = O ? new Map(O.pairs) : null, moved = i => pairOf.get(P[i].c) !== O.c[i];
+const cmpAny = () => C2.a != null || C2.b != null;
+const cmpOn = i => cmpAny() ? (C2.a == null || P[i].c === C2.a) && (C2.b == null || O.c[i] === C2.b) : moved(i);
+function cmpPick(a, b) { const same = C2.a === a && C2.b === b; C2.a = same ? null : a; C2.b = same ? null : b; drawCompare(); }
+function cmpMap(id, clusters, cOf, xOf, yOf, side) {
+  const svg = $(id), w = svg.clientWidth || 560, h = 430; svg.replaceChildren(); svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  const regs = clusters.map(c => { const m = CORE.filter(i => cOf(i) === c.id), x = m.reduce((a, i) => a + xOf(i), 0) / m.length, y = m.reduce((a, i) => a + yOf(i), 0) / m.length; return {c, m, x, y, r: Math.max(...m.map(i => Math.hypot(xOf(i) - x, yOf(i) - y)))}; });
+  const x0 = Math.min(...regs.map(r => r.x - r.r)), x1 = Math.max(...regs.map(r => r.x + r.r)), y0 = Math.min(...regs.map(r => r.y - r.r)), y1 = Math.max(...regs.map(r => r.y + r.r));
+  const k = Math.min((w - 60) / (x1 - x0), (h - 90) / (y1 - y0)), X = v => w / 2 + (v - (x0 + x1) / 2) * k, Y = v => h / 2 + 12 + (v - (y0 + y1) / 2) * k, dot = CORE.length > 200 ? 3.2 : 4.5;
+  const m2 = document.createElement("canvas").getContext("2d"); m2.font = "600 12px system-ui, sans-serif"; const placed = [], texts = [];
+  for (const r of regs) {
+    const g = sv("g", {class: "reg", tabindex: 0, role: "button", "aria-label": `${r.c.label}, ${r.m.length} papers`}), R0 = r.r * k + 9, active = C2[side] === r.c.id;
+    g.append(sv("circle", {cx: X(r.x), cy: Y(r.y), r: R0, fill: "var(--region)", stroke: active ? "var(--s1)" : "none", "stroke-width": 2}));
+    hover(g, r.c.label, `${r.m.length} papers`, `${r.m.filter(cmpOn).length} highlighted`); activate(g, () => side === "a" ? cmpPick(r.c.id, null) : cmpPick(null, r.c.id)); svg.append(g);
+    const lines = wrap(r.c.label), tw = Math.max(...lines.map(l => m2.measureText(l).width)), th = lines.length * 14, tx = Math.max(tw / 2 + 4, Math.min(w - tw / 2 - 4, X(r.x)));
+    const hit = t => placed.some(q => Math.abs(q.x - tx) < (q.w + tw) / 2 + 4 && Math.abs(q.y + q.h / 2 - t - th / 2) < (q.h + th) / 2);
+    let ty = Y(r.y) - R0 - th - 2; if (ty < 2 || hit(ty)) ty = Y(r.y) + R0 + 4; for (let n = 0; n < 8 && hit(ty); n++) ty += 8; ty = Math.max(2, Math.min(h - th - 2, ty)); placed.push({x: tx, y: ty, w: tw, h: th});
+    lines.forEach((l, n) => texts.push(sv("text", {x: tx, y: ty + 11 + n * 14, "text-anchor": "middle", "font-size": 12, "font-weight": 600, fill: "var(--ink)", stroke: "var(--surface)", "stroke-width": 3.5, "paint-order": "stroke", "stroke-linejoin": "round", "pointer-events": "none"}, l)));
+  }
+  for (const i of [...CORE].sort((a, b) => cmpOn(a) - cmpOn(b))) {
+    const c = sv("circle", {class: "pt", cx: X(xOf(i)), cy: Y(yOf(i)), r: dot, fill: cmpOn(i) ? "var(--s1)" : "var(--mute)", "fill-opacity": cmpOn(i) ? 1 : .55, stroke: "var(--region)", "stroke-width": 1});
+    c.addEventListener("pointermove", e => showTip(e.clientX, e.clientY, P[i].t, "1: " + clusterName(P[i].c), "2: " + O.clusters[O.c[i]].label)); c.addEventListener("pointerleave", hideTip); c.addEventListener("click", () => openPaper(i)); svg.append(c);
+  }
+  svg.append(...texts);
+}
+function openPaper(i) { hideTip(); select(i); $("side").scrollIntoView({block: "center"}); }
+function drawCompare() {
+  if (!O) return;
+  cmpMap("cmp-a", D.clusters, i => P[i].c, i => P[i].x, i => P[i].y2, "a"); cmpMap("cmp-b", O.clusters, i => O.c[i], i => O.x[i], i => O.y[i], "b");
+  const name = (c, side) => el("button", {className: "link", style: "font-weight:400", textContent: c.label, "aria-pressed": C2[side] === c.id && C2[side === "a" ? "b" : "a"] == null, onclick: () => side === "a" ? cmpPick(c.id, null) : cmpPick(null, c.id)});
+  const order = [...O.clusters].sort((p, q) => { const at = c => { const f = O.pairs.find(x => x[1] === c.id); return f ? D.clusters.findIndex(d => d.id === f[0]) : 99; }; return at(p) - at(q); });
+  $("cmp-flow").replaceChildren(el("thead", {}, el("tr", {}, el("th"), ...order.map(c => el("th", {scope: "col"}, name(c, "b"), el("br"), el("span", {className: "meta", textContent: `${O.c.filter(v => v === c.id).length} papers`}))))),
+    el("tbody", {}, ...D.clusters.map(a => { const mine = CORE.filter(i => P[i].c === a.id); return el("tr", {}, el("th", {scope: "row"}, name(a, "a"), el("br"), el("span", {className: "meta", textContent: `${mine.length} papers`})), ...order.map(b => {
+      const n = mine.filter(i => O.c[i] === b.id).length, s = step(n / mine.length), dark = matchMedia("(prefers-color-scheme:dark)").matches;
+      const btn = el("button", {textContent: n || "", disabled: !n, className: n && pairOf.get(a.id) === b.id ? "pair" : "", style: `background:var(--q${s});color:${dark ? (s >= 5 ? "#0b0b0b" : "#fff") : s >= 4 ? "#fff" : "#191919"}`, "aria-pressed": C2.a === a.id && C2.b === b.id, "aria-label": `${n} papers from ${a.label} to ${b.label}`, onclick: () => cmpPick(a.id, b.id)});
+      if (n) hover(btn, `${n} of ${mine.length} papers`, `1: ${a.label}`, `2: ${b.label}`); return el("td", {}, btn); })); })));
+  const ids = CORE.filter(cmpOn), a = D.clusters.find(c => c.id === C2.a), b = O.clusters.find(c => c.id === C2.b);
+  $("cmp-list-title").textContent = cmpAny() ? `Selected papers (${ids.length})` : `Papers that changed group (${ids.length})`;
+  $("cmp-list-sub").textContent = cmpAny() ? [a && `Clustering 1: ${a.label}`, b && `Clustering 2: ${b.label}`].filter(Boolean).join(" · ") : "Papers that are not in the cluster matching their first one, best reading score first. Select a title to read its abstract above.";
+  $("cmp-reset").hidden = !cmpAny();
+  $("cmp-list").replaceChildren(el("thead", {}, el("tr", {}, ...["Title", "Year", "Clustering 1", "Clustering 2"].map(t => el("th", {scope: "col", textContent: t})))), el("tbody", {}, ...ids.map(i => el("tr", {}, el("td", {}, el("button", {className: "link", textContent: P[i].t, onclick: () => openPaper(i)})), el("td", {textContent: P[i].y ?? ""}), el("td", {textContent: clusterName(P[i].c)}), el("td", {textContent: O.clusters[O.c[i]].label})))));
+  $("cmp-legend").replaceChildren(key("--s1", cmpAny() ? "Selected papers" : "Papers that changed group"), key("--mute", cmpAny() ? "Other papers" : "Papers that stayed in the matching cluster"));
+}
+function setupCompare() {
+  if (!O) return;
+  $("compare").hidden = $("to-compare").hidden = false; $("cmp-reset").onclick = () => { C2.a = C2.b = null; drawCompare(); };
+  $("cmp-b-title").textContent = `Clustering 2: ${O.model} and citations`;
+  $("cmp-intro").textContent = `Clustering 1 compares papers by the words they share. Clustering 2 replaces that with a language model, ${O.model}, which can bring together texts that say similar things in other words. Citations, weights and every other step are identical. The filters above do not change this part.`;
+  const t = (v, s) => el("div", {className: "card tile"}, el("b", {textContent: v}), el("span", {textContent: s})), n = CORE.filter(moved).length;
+  $("cmp-tiles").append(t(pct(1 - n / CORE.length), "of papers stay in the matching cluster"), t(n, "papers change group"), t(`${D.clusters.length} → ${O.clusters.length}`, "clusters, from 1 to 2"), t(O.agreement.toFixed(2), "agreement (1 = identical, 0 = chance)"));
+  const f = v => v == null ? "n/a" : v.toFixed(2), p = v => v == null ? "n/a" : pct(v), A = O.first, B = O.second;
+  const rows = [["Citations between papers of the same cluster", p(A.links_inside), p(B.links_inside), "Higher means that papers citing each other are kept together"], ["The same, corrected for chance (modularity)", f(A.modularity), f(B.modularity), "Takes the number and size of clusters into account"],
+    ["Separation, judged by words", f(A.by_words), f(B.by_words), "Silhouette score. Favours clustering 1, which uses words"], ["Separation, judged by meaning", f(A.by_meaning), f(B.by_meaning), "Silhouette score. Favours clustering 2, which uses the language model"]];
+  $("cmp-quality").append(el("div", {className: "scroll"}, el("table", {className: "mini"}, el("thead", {}, el("tr", {}, ...["Measure", "Clustering 1", "Clustering 2", "How to read it"].map((h, i) => el("th", {scope: "col", className: i === 1 || i === 2 ? "n" : "", style: "padding-right:18px", textContent: h})))), el("tbody", {}, ...rows.map(r => el("tr", {}, ...r.map((v, i) => el("td", {className: i === 1 || i === 2 ? "n" : "", style: "padding-right:18px", textContent: v}))))))),
+    el("p", {className: "meta", textContent: `Limits: ${O.model} was trained mostly on English, so records in other languages may be grouped by language. Stability is left out because the two methods are disturbed differently when it is measured, so the values cannot be compared.`}));
+}
+
+/* methods */
+function drawMethods() {
+  const M = D.method, n = (v, one, many) => `${v.toLocaleString("en")} ${v === 1 ? one : many ?? one + "s"}`, name = s => s.replaceAll("_", " ");
+  const step = (title, ...ps) => el("li", {}, el("b", {textContent: title}), ...ps.filter(Boolean).map(p => typeof p === "string" ? el("p", {textContent: p}) : p));
+  const more = (title, ...kids) => el("details", {}, el("summary", {textContent: title}), ...kids);
+  const table = (head, rows, mark) => el("div", {className: "scroll"}, el("table", {className: "mini"}, el("thead", {}, el("tr", {}, ...head.map(([t, num]) => el("th", {scope: "col", className: num ? "n" : "", textContent: t})))),
+    el("tbody", {}, ...rows.map((r, i) => el("tr", {className: mark?.(i) ? "on" : ""}, ...r.map((v, k) => el("td", {className: head[k][1] ? "n" : "", textContent: v})))))));
+  const normal = M.queries.filter(q => !q.fulltext), full = M.queries.filter(q => q.fulltext), G = M.scholar, added = G ? G.matched_in_openalex + G.scholar_only : 0, citing = M.citing.reduce((a, b) => a + b, 0);
+  $("m-collect").replaceChildren(el("ol", {className: "steps"},
+    step("Search OpenAlex", `${n(normal.length, "query", "queries")} on titles and abstracts, for papers published from ${D.from}${D.to ? " to " + D.to : ""}.` + (full.length ? ` ${n(full.length, "more query", "more queries")} on full texts, to find papers that name Release ${R} or later only in their body.` : "")),
+    step("Filter each result", `A paper is kept only if its title and abstract match the required concepts${M.minRelevance ? ` and its relevance score reaches ${M.minRelevance} out of 100` : ""}. This removes papers that share a word or an acronym with the topic but are about something else.`),
+    step("Follow citations forward", `Papers that cite the results go through the same filter. This added ${n(citing, "paper")}.`),
+    M.scholarQueries.length ? step("Add Google Scholar", G && G.results ? `${n(G.results, "result")} read, ${G.already_known} already collected, ${added} added after filtering. Papers found only on Scholar have a short extract instead of an abstract.` : "Queries are defined, but no Scholar results were available for this run.") : null,
+    step("Add the foundations", `Other works cited by at least ${M.minShared} collected papers are added as background, up to ${M.maxBackground}: ${M.background} here. They are not counted as papers on topic.`),
+    step("Merge versions", `A preprint and its published version count as one paper when the title matches and they share an author. ${n(M.merged, "duplicate")} merged.`)),
+    more("Queries and what each one found", table([["Query"], ["Searched in"], ["Hits", 1], ["New, on topic", 1]], M.queries.map(q => [q.query, q.fulltext ? "Full text" : "Title, abstract", q.hits, q.new_on_topic])), el("p", {className: "meta", textContent: "A paper found by several queries is counted once, for the first."}), M.scholarQueries.length ? el("p", {className: "meta", textContent: "Google Scholar: " + M.scholarQueries.join("  ·  ")}) : ""),
+    more("Relevance rules", el("p", {textContent: M.require.length ? "A paper must match every concept of at least one line:" : "A paper must match at least one concept."}), M.require.length ? el("ul", {}, ...M.require.map(g => el("li", {textContent: g.map(c => c === "release" ? `names Release ${R} or later` : name(c)).join(" + ")}))) : "",
+      table([["Concept"], ["Weight", 1], ["Terms"]], M.concepts.map(c => [name(c.name), c.weight, c.terms.join(", ")])), M.exclude.length ? el("p", {className: "meta", textContent: "Rejected if it contains: " + M.exclude.join(", ")}) : ""),
+    R ? more("Release evidence", el("p", {textContent: "Few papers name the release they build on, so each one is tagged with the strongest evidence found."}), table([["Tag"], ["Meaning"], ["Papers", 1]], ["explicit", "fulltext", "feature", "older", "era"].map(t => [TIER[t], {explicit: "In the title or abstract", fulltext: "Found by the full-text queries, which only cover papers whose full text OpenAlex has", feature: "Matches: " + Object.keys(M.features).join(", "), older: "The title or abstract names only older releases", era: "Recent, but no release found. It may still be relevant"}[t], CORE.filter(i => P[i].tier === t).length]))) : "");
+
+  const W3 = [["Similar words", M.weights.text], ["Shared references", M.weights.shared_references], ["Direct citation", M.weights.direct_citation]], Q = M.trials.find(t => t.resolution === M.resolution);
+  $("m-cluster").replaceChildren(el("ol", {className: "steps"},
+    step("Compare every pair of papers", "Three signals are added up. Words come from titles and abstracts, weighted by TF-IDF so that rare terms count more.", el("div", {className: "weights"}, ...W3.flatMap(([t, v]) => [el("span", {textContent: t}), el("i", {style: `width:${v * 100 / .45}%;max-width:100%`}), el("span", {textContent: pct(v)})]))),
+    step("Link each paper to its closest ones", `Each paper is linked to its ${Math.min(M.neighbours, M.clustered - 1)} nearest neighbours, which turns the collection into a network.`),
+    step("Find the groups, many times", `The Louvain method looks for densely linked groups. It runs ${M.runs} times, each time on a random ${pct(M.vocabShare)} of the vocabulary, and the clusters kept are the ones those runs agree on.`),
+    step("Choose how fine the clusters are", `${M.trials.length} levels of detail were tried, aiming for ${M.minClusters} to ${M.maxClusters} clusters. The one kept gives ${Q.clusters}, the best balance of separation and stability.`),
+    step("Name them", "Automatic names are the terms most typical of a cluster. Some names may have been written by hand.")),
+    more("How far to trust the clusters", el("p", {textContent: `Stability is ${Q.stability} (1 = the same clusters when rebuilt, 0 = chance). Separation, the silhouette score, is ${Q.silhouette} on a scale from −1 to 1${Q.silhouette < .25 ? ", which is low: the clusters overlap, so treat a paper near a border as belonging to both sides" : ""}.`}),
+      el("p", {textContent: `${n(M.noReferences, "paper")} had no reference list and ${n(M.noAbstract, "paper")} no abstract, so they were placed with less information.`})),
+    more("Levels of detail tried", table([["Resolution", 1], ["Clusters", 1], ["Separation", 1], ["Stability", 1], [""]], M.trials.map(t => [t.resolution, t.clusters, t.silhouette.toFixed(2), t.stability.toFixed(2), t === Q ? "kept" : t.clusters < M.minClusters ? "too few clusters" : ""]), i => M.trials[i] === Q)),
+    more("Reading the map", el("p", {textContent: "The map shows which cluster a paper belongs to and how papers cite each other. Clusters are pushed apart to keep them readable, so the distance between two dots is not a measure of similarity."}), el("p", {textContent: "Foundations do not influence the clusters. Each one is drawn among the papers that cite it."})),
+    more("Reading score", el("p", {textContent: "Orders the reading list: relevance to the topic 35%, citations from this collection 25%, citations per year 20%, release evidence 20%. Each citation and relevance value is ranked against the other papers."})),
+    M.topicWords.length ? more("Words left out of the comparison", el("p", {textContent: `${M.topicWords.join(", ")}, and any term used by more than half of the papers. They describe the whole topic, so they cannot separate its parts.`})) : "");
+}
+
+/* set-up */
+$("title").textContent = D.title; $("desc").textContent = D.description;
+$("meta").textContent = `Published from ${D.from}${D.to ? " to " + D.to : ""} · Collected ${D.collected} from OpenAlex${D.scholar ? " and Google Scholar" : ""} · Cluster stability ${D.quality.stability} (1 = identical when rebuilt)`;
+const opt = (v, t) => el("option", {value: v, textContent: t});
+$("f-cluster").append(opt("", "All clusters"), ...D.clusters.map(c => opt(c.id, `${c.label} (${c.size})`)));
+if (R) $("f-tier").append(opt("", "Any release evidence"), opt("named", `Release ${R}+ named or studied`), ...["explicit", "fulltext", "feature", "era", "older"].filter(t => CORE.some(i => P[i].tier === t)).map(t => opt(t, TIER[t]))); else $("f-tier").hidden = true;
+$("f-year").append(opt("", "All years"), ...[...new Set(CORE.map(i => P[i].y))].filter(Boolean).sort().map(y => opt(y, y)));
+$("f-kind").append(opt("", "All publications"), ...Object.entries(D.kinds).filter(([k]) => CORE.some(i => P[i].k === k)).map(([k, t]) => opt(k, t)));
+$("f-rank").append(opt("", "Any rank"), opt("top", D.rankLists.conference ? "Top: A*, A or Q1" : "Top: Q1"), ...Object.entries(RANKS).filter(([k]) => CORE.some(i => rankOf(P[i]) === k)).map(([k, t]) => opt(k, t)));
+$("f-rank").addEventListener("change", e => { S.rank = e.target.value || null; S.sel = null; render(); });
+$("f-kind").addEventListener("change", e => setKind(e.target.value || null)); $("f-venue").onclick = () => { S.venue = null; S.sel = null; render(); };
+const on = (id, ev, fn) => $(id).addEventListener(ev, e => { fn(e.target.value); S.sel = null; render(); });
+on("f-cluster", "change", v => S.cluster = v === "" ? null : +v); on("f-tier", "change", v => S.tier = v || null); on("f-year", "change", v => S.year = v ? +v : null);
+let wait; $("f-text").addEventListener("input", e => { clearTimeout(wait); wait = setTimeout(() => { S.text = e.target.value.trim().toLowerCase(); S.sel = null; render(); }, 180); });
+$("f-term").onclick = () => setTerm(S.term);
+$("f-reset").onclick = () => { Object.assign(S, {rank: null, kind: null, venue: null, cluster: null, tier: null, year: null, text: "", term: null, sel: null, mode: "freq"}); $("f-text").value = ""; render(); };
+const key = (v, t) => el("span", {}, el("span", {className: "dot", style: `background:var(${v})`}), t);
+$("legend").append(...(R ? [key("--s2", `Names Release ${R}+ or studies one of its features`), key("--s1", "Other papers on topic")] : [key("--s1", "Papers on topic")]), key("--mute", "Foundations (shown on demand)"));
+let size; addEventListener("resize", () => { clearTimeout(size); size = setTimeout(() => { render(); drawCompare(); }, 150); });
+drawMethods(); setupCompare(); drawCompare();
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => { drawMap(); drawCompare(); });
+render();
+</script>
+</body>
+</html>

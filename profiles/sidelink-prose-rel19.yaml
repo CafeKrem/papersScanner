@@ -1,0 +1,61 @@
+name: sidelink-prose-rel19
+title: Sidelink and ProSe, 5G Release 19 and above
+description: >-
+  NR sidelink (PC5) and 5G Proximity Services: UE-to-network and UE-to-UE relays including Rel-19 multi-hop,
+  resource allocation, unlicensed and mmWave sidelink, sidelink positioning, V2X, public safety and security.
+from_date: '2024-01-01'
+min_release: 19
+queries:
+  - 'sidelink AND (5G OR 6G OR NR OR "new radio" OR 3GPP OR V2X OR cellular OR relay OR positioning OR PC5 OR UE)'
+  - '"5G ProSe" OR "proximity services" OR "proximity-based services" OR "proximity based services" OR "proximity service"'
+  - '"UE-to-network relay" OR "UE-to-UE relay" OR "U2N relay" OR "U2U relay" OR "sidelink relay" OR "multi-hop relay" AND (sidelink OR ProSe OR 3GPP)'
+  - '("PC5 interface" OR "PC5 link" OR "NR-V2X mode 2" OR "C-V2X mode 4" OR "SL-U") AND (3GPP OR vehicular OR V2X OR 5G)'
+  - '("device-to-device" OR D2D) AND ("release 18" OR "release 19" OR "rel-19" OR "release 20" OR "5G-advanced" OR ProSe)'
+release_fulltext_queries:
+  - 'sidelink AND ("release 19" OR "rel-19" OR "release 20" OR "rel-20" OR "release 21" OR "rel-21")'
+  - '("5G ProSe" OR "proximity based services" OR "proximity services") AND ("release 19" OR "rel-19" OR "release 20" OR "rel-20")'
+scholar_queries:
+  - 'sidelink "release 19" 3GPP'
+  - '"5G ProSe" relay'
+  - '"NR sidelink" multi-hop relay'
+concepts:
+  sidelink:
+    weight: 3
+    terms: [sidelink, side-link, 'SL-U', 'PC5']
+  prose:
+    weight: 3
+    terms: ['cs:ProSe', 'proximity service', 'proximity based service', '5G ProSe']
+  relay:
+    weight: 2
+    terms: ['UE-to-network relay', 'UE-to-UE relay', 'U2N', 'U2U', 'sidelink relay', 'multi-hop', 'relay UE']
+  v2x_modes:
+    weight: 1
+    terms: ['NR V2X', 'C-V2X', 'cellular V2X', 'mode 2', 'mode 4']
+  positioning:
+    weight: 1
+    terms: ['sidelink positioning', positioning, ranging, localization]
+  cellular:
+    weight: 0.5
+    terms: [5G, 6G, 3GPP, B5G, 'new radio', 'NR', cellular, V2X, LTE, 'user equipment', 'UE']
+require:
+  - [sidelink, cellular]
+  - [prose, cellular]
+  - [relay, cellular, release]
+exclude: []
+min_relevance: 10
+release_features:
+  multi-hop relay: ['multi-hop sidelink', 'multi-hop relay', 'multi-hop U2N', 'multi-hop U2U', 'multi-hop UE-to-network', 'multi-hop UE-to-UE', 're:multi-?hop[^.]{0,60}(sidelink|prose)', 're:(sidelink|prose)[^.]{0,60}multi-?hop']
+topic_words: [sidelink]
+synonyms:
+  SL: sidelink
+  RA: resource allocation
+  SPS: semi-persistent scheduling
+  D2D: device-to-device
+  V2V: vehicle-to-vehicle
+  RIS: reconfigurable intelligent surface
+  AoI: age of information
+  PRR: packet reception ratio
+  ISAC: integrated sensing and communication
+  NTN: non-terrestrial network
+  RL: reinforcement learning
+  DRL: deep reinforcement learning

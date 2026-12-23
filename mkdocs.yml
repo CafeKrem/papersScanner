@@ -1,0 +1,63 @@
+site_name: Papers Scanner
+site_description: Collect research papers into a citation graph, cluster them, and explore them from Claude
+docs_dir: docs
+site_dir: site
+use_directory_urls: false # so the built site opens from disk without a server
+
+theme:
+  name: material
+  font: false # no request to Google Fonts
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue
+      toggle: {icon: material/weather-night, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue
+      toggle: {icon: material/weather-sunny, name: Light mode}
+
+plugins:
+  - search
+  - offline # search works when the site is opened from disk
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.highlight
+  - pymdownx.snippets: # includes the code of examples/ in the pages
+      base_path: [.]
+      check_paths: true
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Get started: index.md
+  - Open the app: open.md
+  - Use:
+      - Research profiles: profiles.md
+      - Dashboard: dashboard.md
+      - Claude (MCP): claude.md
+      - Google Scholar quota: scholar.md
+  - Methods:
+      - How papers are collected: methods/collection.md
+      - How clusters are made: methods/clustering.md
+      - Two clusterings compared: methods/comparison.md
+  - Code, step by step:
+      - Collecting in Python: code/collection.md
+      - Clustering in Python: code/clustering.md
+  - Inside:
+      - Architecture: architecture.md
+      - Data and backup: data.md

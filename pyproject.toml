@@ -1,0 +1,44 @@
+[project]
+name = "papers-scanner"
+version = "0.1.0"
+description = "Collect research papers into a citation graph, cluster them, and explore them from Claude"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "google-search-results>=2.4.2",
+    "mcp>=2",
+    "networkx>=3.7",
+    "numpy>=2.5.5",
+    "pyalex>=0.21",
+    "python-dotenv>=1.2.4",
+    "pyyaml>=6.0.5",
+    "scikit-learn>=1.10.0",
+    "scipy>=1.18.1",
+    "sentence-transformers>=6.3.0",
+    "torch>=2.15.0",
+]
+
+[project.scripts]
+papers-scanner = "papers_scanner:main"
+papers-scanner-mcp = "papers_scanner.mcp_server:main"
+
+[build-system]
+requires = ["uv_build>=0.13.1,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+docs = [
+    "zensical>=0.1.6",
+]
+
+# PyTorch without GPU support: a much smaller download
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }

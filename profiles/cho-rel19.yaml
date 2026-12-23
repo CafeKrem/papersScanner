@@ -1,0 +1,76 @@
+name: cho-rel19
+title: Conditional Handover, 5G Release 19 and above
+description: >-
+  Conditional handover (CHO) and the mobility procedures it now lives with in 5G-Advanced:
+  L1/L2-triggered mobility (LTM), conditional LTM, conditional PSCell change, AI/ML-aided mobility and
+  CHO for non-terrestrial networks.
+# 3GPP approved the Rel-19 RAN1/2/3 package in December 2023, so Rel-19 work starts here.
+from_date: '2024-01-01'
+min_release: 19
+queries:
+  - '"conditional handover" OR "conditional handoff" OR "conditional handovers"'
+  - '"conditional PSCell" OR "conditional PSCell change" OR "CPAC" AND (handover OR "dual connectivity")'
+  - '"L1/L2 triggered mobility" OR "lower layer triggered mobility" OR "layer 1/layer 2 triggered mobility" OR "conditional LTM" OR ("LTM" AND handover)'
+  - 'handover AND ("CHO" OR "DAPS" OR "dual active protocol stack" OR "RACH-less") AND (5G OR 6G OR "new radio" OR 3GPP)'
+  - '(handover OR "mobility management" OR "mobility enhancements") AND ("release 19" OR "rel-19" OR "release 20" OR "rel-20" OR "5G-advanced")'
+  - '(handover OR "mobility management") AND 3GPP AND ("machine learning" OR "reinforcement learning" OR "AI/ML") AND (5G OR 6G)'
+release_fulltext_queries:
+  - '"conditional handover" AND ("release 19" OR "rel-19" OR "release 20" OR "rel-20" OR "release 21" OR "rel-21")'
+  - '("L1/L2 triggered mobility" OR "lower layer triggered mobility") AND ("release 19" OR "rel-19" OR "release 20" OR "rel-20")'
+scholar_queries:
+  - '"conditional handover" "release 19"'
+  - '"conditional handover" 5G-Advanced OR 6G'
+  - '"conditional LTM" OR "lower layer triggered mobility" handover'
+concepts:
+  conditional_handover:
+    weight: 3
+    terms: ['conditional handover', 'conditional handoff', 'conditional PSCell', 'conditional mobility',
+            'conditional reconfiguration', 'conditional LTM', 'conditional L1/L2', 'CPAC']
+  ltm:
+    weight: 2
+    terms: ['L1/L2 triggered mobility', 'lower layer triggered mobility', 'layer 1/layer 2 triggered mobility',
+            'L1/L2 triggered', 'L1/L2 centric', 'LTM']
+  rel19_mobility:
+    weight: 1
+    terms: ['mobility enhancement', 'predictive mobility', 'AI/ML mobility', 'AI/ML for mobility',
+            'measurement prediction', 'measurement event prediction', 'RSRP prediction']
+  low_interruption:
+    weight: 1
+    terms: ['DAPS', 'dual active protocol stack', 'RACH-less', 'make before break', 'zero interruption']
+  handover:
+    weight: 1
+    terms: [handover, handoff]
+  cellular:
+    weight: 0.5
+    terms: [5G, 6G, 3GPP, B5G, 'new radio', 'NR', 'non-terrestrial network', gNB]
+  ai_ml:
+    weight: 0.5
+    terms: ['machine learning', 'reinforcement learning', 'deep learning', 'AI/ML', 'neural network']
+require:
+  - [conditional_handover, handover]
+  - [ltm, handover, cellular]
+  - [ltm, release]
+  - [low_interruption, handover, cellular]
+  - [rel19_mobility, handover, cellular]
+  - [handover, cellular, release]
+exclude: ['hamster ovary', 'long-term memory', cosmology, 'research gates', 'datasets and source for']
+min_relevance: 12
+release_features:
+  conditional LTM: ['conditional LTM', 'conditional L1/L2', 'conditional lower layer triggered mobility']
+  inter-CU LTM: ['inter-CU LTM', 'inter-CU']
+  event-triggered L1 measurement: ['event-triggered L1', 'L1 event-triggered', 'event triggered L1 measurement']
+  AI/ML for NR mobility: ['AI/ML for mobility', 'AI/ML mobility', 'AI/ML-based mobility', 'AI/ML in mobility', 'RRM measurement prediction', 'measurement event prediction']
+  NTN regenerative payload: ['regenerative payload', 'store and forward']
+topic_words: [handover, conditional handover, conditional, mobility]
+synonyms:
+  CHO: conditional handover
+  HO: handover
+  NTN: non-terrestrial network
+  LTM: L1/L2-triggered mobility
+  LEO: low earth orbit
+  DAPS: dual active protocol stack
+  BS: base station
+  RLF: radio link failure
+  TA: timing advance
+  RL: reinforcement learning
+  DRL: deep reinforcement learning
